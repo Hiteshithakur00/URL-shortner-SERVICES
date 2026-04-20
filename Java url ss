@@ -1,0 +1,48 @@
+import java.util.HashMap;
+import java.util.Random;
+
+public class URLShortener {
+
+    private HashMap<String, String> urlMap = new HashMap<>();
+    private static final String CHARSET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final int KEY_LENGTH = 6;
+    private Random random = new Random();
+
+    // Generate short key
+    private String generateKey() {
+        StringBuilder key = new StringBuilder();
+        for (int i = 0; i < KEY_LENGTH; i++) {
+            key.append(CHARSET.charAt(random.nextInt(CHARSET.length())));
+        }
+        return key.toString();
+    }
+
+    // Shorten URL
+    public String shortenURL(String longURL) {
+        String key = generateKey();
+
+        while (urlMap.containsKey(key)) {
+            key = generateKey();
+        }
+
+        urlMap.put(key, longURL);
+        return "http://short.ly/" + key;
+    }
+
+    // Retrieve original URL
+    public String getLongURL(String shortURL) {
+        String key = shortURL.substring(shortURL.lastIndexOf("/") + 1);
+        return urlMap.getOrDefault(key, "URL not found!");
+    }
+
+    public static void main(String[] args) {
+        URLShortener obj = new URLShortener();
+
+        String longURL = "https://www.google.com/search?q=java";
+
+        String shortURL = obj.shortenURL(longURL);
+        System.out.println("Short URL: " + shortURL);
+
+        System.out.println("Original URL: " + obj.getLongURL(shortURL));
+    }
+}
